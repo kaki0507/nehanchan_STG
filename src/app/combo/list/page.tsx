@@ -2,12 +2,13 @@
 // コンボメーカー：一覧（キャラ・最初のコマンドで絞り込み、↑↓で並び替え）
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { client } from '@/lib/client';
 import type { Schema } from '@/amplify/data/resource';
 import ComboSequence from '../ComboSequence';
 import IconPalette from '../IconPalette';
 import SideMenuLayout from '../SideMenuLayout';
+import ComboDetailModal from '../ComboDetailModal';
 import { Icon } from '../CommandIcons';
 import { type ComboStep, parseSteps, startsWithIcons } from '../types';
 import { pageStyle, containerStyle, panelStyle, inputStyle, labelStyle, primaryButtonStyle, smallButtonStyle } from '../styles';
@@ -40,6 +41,8 @@ export default function ComboMakerListPage() {
   const [characterFilter, setCharacterFilter] = useState('');
   const [commandPrefix, setCommandPrefix] = useState<string[]>([]);
   const [showPalette, setShowPalette] = useState(false);
+  const [detailCombo, setDetailCombo] = useState<ComboRow | null>(null); // 拡大表示中のコンボ
+  const closeDetail = useCallback(() => setDetailCombo(null), []);
 
   const load = async () => {
     setLoading(true);
@@ -211,7 +214,12 @@ export default function ComboMakerListPage() {
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {visible.map((combo, index) => (
-              <div key={combo.id} style={panelStyle}>
+              <div
+                key={combo.id}
+                onClick={() => setDetailCombo(combo)}
+                title="クリックで拡大表示"
+                style={{ ...panelStyle, cursor: 'pointer' }}
+              >
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                   <div>
                     <span style={{ color: '#fca5a5', fontSize: '12px', marginRight: '10px' }}>{combo.character_name}</span>
@@ -223,7 +231,8 @@ export default function ComboMakerListPage() {
                       </span>
                     )}
                   </div>
-                  <div style={{ display: 'flex', gap: '6px' }}>
+                  {/* ボタン操作ではモーダルを開かない */}
+                  <div style={{ display: 'flex', gap: '6px' }} onClick={(e) => e.stopPropagation()}>
                     <button onClick={() => moveCombo(combo, -1)} disabled={reordering || sortByStepCount || index === 0} style={smallButtonStyle} title={sortByStepCount ? '最初のコマンドで絞り込み中は並び替えできません' : '上へ'}>↑</button>
                     <button onClick={() => moveCombo(combo, 1)} disabled={reordering || sortByStepCount || index === visible.length - 1} style={smallButtonStyle} title={sortByStepCount ? '最初のコマンドで絞り込み中は並び替えできません' : '下へ'}>↓</button>
                     <a href={`/combo/edit?id=${combo.id}`} style={{ ...smallButtonStyle, textDecoration: 'none', color: '#60a5fa' }}>編集</a>
@@ -240,6 +249,7 @@ export default function ComboMakerListPage() {
         )}
       </div>
       </SideMenuLayout>
+      <ComboDetailModal combo={detailCombo} onClose={closeDetail} />
     </div>
   );
 }

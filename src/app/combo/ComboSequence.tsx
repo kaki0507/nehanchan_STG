@@ -6,7 +6,8 @@ import { StepView } from './CommandIcons';
 import type { ComboStep } from './types';
 
 // counterHit が true のとき、最初のパーツの背景を赤くする
-export default function ComboSequence({ steps, counterHit = false }: { steps: ComboStep[]; counterHit?: boolean }) {
+// size: アイコンの大きさ（拡大表示用。未指定なら通常サイズ）
+export default function ComboSequence({ steps, counterHit = false, size }: { steps: ComboStep[]; counterHit?: boolean; size?: number }) {
   if (steps.length === 0) {
     return <span style={{ color: '#6b7280', fontSize: '13px' }}>技が登録されていません</span>;
   }
@@ -23,7 +24,7 @@ export default function ComboSequence({ steps, counterHit = false }: { steps: Co
                 : undefined
             }
           >
-            <StepView step={step} />
+            <StepView step={step} size={size} />
           </span>
         </div>
       ))}

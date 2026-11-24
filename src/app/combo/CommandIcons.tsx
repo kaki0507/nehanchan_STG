@@ -29,14 +29,15 @@ export function Icon({ code, size = 22 }: { code: string; size?: number }) {
   );
 }
 
-const rowStyle = { display: 'inline-flex', flexWrap: 'wrap' as const, alignItems: 'center', gap: '3px', color: TEXT_COLOR, fontSize: '13px' };
+// アイコンを大きくしたときは文字も合わせて大きくする
+const rowStyle = (size?: number) => ({ display: 'inline-flex', flexWrap: 'wrap' as const, alignItems: 'center', gap: size ? `${Math.round(size / 6)}px` : '3px', color: TEXT_COLOR, fontSize: size ? `${Math.round(size * 0.6)}px` : '13px' });
 
 // コマンド文字列（"fo rp" や "ヒート発動可能状態でlprp" など）を表示
 export function CommandIcons({ command, size }: { command?: string | null; size?: number }) {
   if (!command) return null;
   const elements = parseCommandToElements(command);
   return (
-    <span style={rowStyle}>
+    <span style={rowStyle(size)}>
       {elements.map((el, i) =>
         el.type === 'icon' ? <Icon key={i} code={el.value} size={size} /> : <span key={i}>{el.value}</span>
       )}
@@ -48,7 +49,7 @@ export function CommandIcons({ command, size }: { command?: string | null; size?
 export function FreeTokens({ tokens, size }: { tokens?: FreeToken[]; size?: number }) {
   if (!tokens?.length) return null;
   return (
-    <span style={rowStyle}>
+    <span style={rowStyle(size)}>
       {tokens.map((t, i) =>
         t.kind === 'icon' ? <Icon key={i} code={t.code} size={size} /> : <span key={i}>{t.text}</span>
       )}
@@ -62,6 +63,6 @@ export function StepView({ step, size }: { step: ComboStep; size?: number }) {
   return step.command ? (
     <CommandIcons command={step.command} size={size} />
   ) : (
-    <span style={{ color: TEXT_COLOR, fontSize: '13px' }}>{step.moveName}</span>
+    <span style={{ color: TEXT_COLOR, fontSize: size ? `${Math.round(size * 0.6)}px` : '13px' }}>{step.moveName}</span>
   );
 }
