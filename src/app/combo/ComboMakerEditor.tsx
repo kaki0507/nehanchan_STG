@@ -43,6 +43,7 @@ export interface ComboMakerInitial {
   memo: string;
   steps: ComboStep[];
   counterHit: boolean;
+  afterTornado: boolean;
   damage: number | null;
 }
 
@@ -60,6 +61,7 @@ export default function ComboMakerEditor({ initial }: { initial?: ComboMakerInit
   const [memo, setMemo] = useState(initial?.memo ?? '');
   const [steps, setSteps] = useState<ComboStep[]>(initial?.steps ?? []);
   const [counterHit, setCounterHit] = useState(initial?.counterHit ?? false);
+  const [afterTornado, setAfterTornado] = useState(initial?.afterTornado ?? false);
   const [damage, setDamage] = useState(initial?.damage != null ? String(initial.damage) : '');
   const [keyword, setKeyword] = useState('');
   const [showStepList, setShowStepList] = useState(true); // 手順リスト（技名ごとの欄）の開閉
@@ -169,6 +171,7 @@ export default function ComboMakerEditor({ initial }: { initial?: ComboMakerInit
         memo: memo.trim() || undefined,
         steps: JSON.stringify(steps),
         counter_hit: counterHit,
+        after_tornado: afterTornado,
         damage: damage.trim() === '' ? null : parseInt(damage.trim(), 10), // 空欄なら未設定
       };
       // ComboRecipe は owner 認証のため userPool で保存する
@@ -182,6 +185,7 @@ export default function ComboMakerEditor({ initial }: { initial?: ComboMakerInit
         setMemo('');
         setSteps([]);
         setCounterHit(false);
+        setAfterTornado(false);
         setDamage('');
         setKeyword('');
         alert('コンボを保存しました。続けて登録できます');
@@ -293,6 +297,15 @@ export default function ComboMakerEditor({ initial }: { initial?: ComboMakerInit
                   style={{ width: '18px', height: '18px', accentColor: '#dc2626', cursor: 'pointer' }}
                 />
                 カウンターヒット始動
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', color: '#93c5fd', fontSize: '14px', fontWeight: 'bold', marginTop: '10px', width: 'fit-content' }}>
+                <input
+                  type="checkbox"
+                  checked={afterTornado}
+                  onChange={(e) => setAfterTornado(e.target.checked)}
+                  style={{ width: '18px', height: '18px', accentColor: '#3b82f6', cursor: 'pointer' }}
+                />
+                トルネード後
               </label>
             </div>
             <div style={{ marginBottom: '20px' }}>

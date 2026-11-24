@@ -13,6 +13,7 @@ export interface ComboDetail {
   memo: string;
   steps: ComboStep[];
   counter_hit: boolean;
+  after_tornado: boolean;
   damage: number | null;
 }
 
@@ -105,6 +106,7 @@ export default function ComboDetailModal({ combo, onClose }: { combo: ComboDetai
                 カウンターヒット始動
               </span>
             )}
+            {combo.after_tornado && <span style={{ padding: '3px 10px', background: 'rgba(59, 130, 246, 0.2)', border: '1px solid rgba(96, 165, 250, 0.6)', borderRadius: '4px', color: '#bfdbfe', fontSize: '14px', fontWeight: 'bold' }}>トルネード後</span>}
           </div>
         </div>
 

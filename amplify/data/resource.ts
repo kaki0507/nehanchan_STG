@@ -151,6 +151,7 @@ const schema = a.schema({
       sort_order: a.integer(),
       counter_hit: a.boolean(), // カウンターヒット始動のコンボ
       damage: a.integer(), // ダメージ（任意）
+      after_tornado: a.boolean(), // トルネード後のコンボか
     })
     .authorization((allow) => [
       allow.owner(),

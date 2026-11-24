@@ -33,6 +33,7 @@ function EditContent() {
           memo: data.memo ?? '',
           steps: parseSteps(data.steps),
           counterHit: data.counter_hit ?? false,
+          afterTornado: data.after_tornado ?? false,
           damage: data.damage ?? null,
         });
       } catch (error) {

@@ -22,6 +22,7 @@ interface ComboRow {
   steps: ComboStep[];
   sort_order: number | null;
   counter_hit: boolean;
+  after_tornado: boolean;
   damage: number | null;
   createdAt: string;
 }
@@ -34,6 +35,13 @@ const compareCombos = (a: ComboRow, b: ComboRow) => {
   return a.sort_order - b.sort_order;
 };
 
+type FlagKey = 'counter_hit' | 'after_tornado';
+type FlagMode = 'include' | 'exclude' | null;
+const FLAGS: { key: FlagKey; label: string }[] = [
+  { key: 'counter_hit', label: 'カウンター' },
+  { key: 'after_tornado', label: 'トルネード後' },
+];
+
 export default function ComboMakerListPage() {
   const [combos, setCombos] = useState<ComboRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,6 +49,11 @@ export default function ComboMakerListPage() {
   const [characterFilter, setCharacterFilter] = useState('');
   const [commandPrefix, setCommandPrefix] = useState<string[]>([]);
   const [showPalette, setShowPalette] = useState(false);
+  // フラグ絞り込み：'include'＝フラグありのみ、'exclude'＝フラグありを除く、null＝指定なし
+  const [flagFilter, setFlagFilter] = useState<Record<FlagKey, FlagMode>>({ counter_hit: null, after_tornado: null });
+  // 同じフラグの「含む」と「除く」は同時に選べない（片方を選ぶともう片方は外れる）
+  const toggleFlag = (key: FlagKey, mode: 'include' | 'exclude') =>
+    setFlagFilter((prev) => ({ ...prev, [key]: prev[key] === mode ? null : mode }));
   const [detailCombo, setDetailCombo] = useState<ComboRow | null>(null); // 拡大表示中のコンボ
   const closeDetail = useCallback(() => setDetailCombo(null), []);
 
@@ -62,6 +75,7 @@ export default function ComboMakerListPage() {
             steps: parseSteps(c.steps),
             sort_order: c.sort_order ?? null,
             counter_hit: c.counter_hit ?? false,
+            after_tornado: c.after_tornado ?? false,
             damage: c.damage ?? null,
             createdAt: c.createdAt,
           }))
@@ -92,7 +106,15 @@ export default function ComboMakerListPage() {
   // （同じ手数どうしは保存済みの並び順のまま）
   const sortByStepCount = commandPrefix.length > 0;
   const filtered = combos.filter(
-    (c) => (!characterFilter || c.character_id === characterFilter) && startsWithIcons(c.steps, commandPrefix)
+    (c) =>
+      (!characterFilter || c.character_id === characterFilter) &&
+      startsWithIcons(c.steps, commandPrefix) &&
+      FLAGS.every(({ key }) => {
+        const mode = flagFilter[key];
+        if (mode === 'include') return c[key];
+        if (mode === 'exclude') return !c[key];
+        return true;
+      })
   );
   const visible = sortByStepCount ? [...filtered].sort((a, b) => a.steps.length - b.steps.length) : filtered;
 
@@ -196,6 +218,28 @@ export default function ComboMakerListPage() {
               </div>
             )}
           </div>
+
+          {/* フラグ（含む／除く） */}
+          <div style={{ flexBasis: '100%', display: 'flex', flexWrap: 'wrap', gap: '24px' }}>
+            {(['include', 'exclude'] as const).map((mode) => (
+              <div key={mode}>
+                <label style={labelStyle}>{mode === 'include' ? '含む' : '除く'}</label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px' }}>
+                  {FLAGS.map(({ key, label }) => (
+                    <label key={key} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: '#e5e7eb', fontSize: '14px' }}>
+                      <input
+                        type="checkbox"
+                        checked={flagFilter[key] === mode}
+                        onChange={() => toggleFlag(key, mode)}
+                        style={{ width: '16px', height: '16px', accentColor: mode === 'include' ? '#dc2626' : '#6b7280', cursor: 'pointer' }}
+                      />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
         {!loading && (
@@ -225,6 +269,11 @@ export default function ComboMakerListPage() {
                     <span style={{ color: '#fca5a5', fontSize: '12px', marginRight: '10px' }}>{combo.character_name}</span>
                     <span style={{ color: '#ffffff', fontSize: '16px', fontWeight: 'bold' }}>{combo.title || '無題のコンボ'}</span>
                     <span style={{ marginLeft: '10px', color: '#9ca3af', fontSize: '12px' }}>{combo.steps.length}パーツ</span>
+                    {combo.after_tornado && (
+                      <span style={{ marginLeft: '10px', padding: '2px 8px', background: 'rgba(59, 130, 246, 0.2)', border: '1px solid rgba(96, 165, 250, 0.6)', borderRadius: '4px', color: '#bfdbfe', fontSize: '12px', fontWeight: 'bold' }}>
+                        トルネード後
+                      </span>
+                    )}
                     {combo.damage != null && (
                       <span style={{ marginLeft: '10px', padding: '2px 8px', background: 'rgba(251, 191, 36, 0.15)', border: '1px solid rgba(251, 191, 36, 0.5)', borderRadius: '4px', color: '#fbbf24', fontSize: '12px', fontWeight: 'bold' }}>
                         {combo.damage}ダメージ
