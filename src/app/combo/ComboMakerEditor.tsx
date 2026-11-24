@@ -154,7 +154,8 @@ export default function ComboMakerEditor({ initial }: { initial?: ComboMakerInit
     });
   };
 
-  const save = async () => {
+  // continuous: true のときは保存後も一覧へ移動せず、キャラクターを残して入力欄をリセットする（連続登録）
+  const save = async (continuous = false) => {
     if (!characterId) return alert('キャラクターを選択してください');
     if (steps.length === 0) return alert('技を1つ以上追加してください');
     if (damage.trim() !== '' && !/^\d+$/.test(damage.trim())) return alert('ダメージは0以上の整数で入力してください');
@@ -176,6 +177,17 @@ export default function ComboMakerEditor({ initial }: { initial?: ComboMakerInit
         : await client.models.ComboRecipe.create(payload, { authMode: 'userPool' });
       if (errors?.length) throw errors;
 
+      if (continuous) {
+        setTitle('');
+        setMemo('');
+        setSteps([]);
+        setCounterHit(false);
+        setDamage('');
+        setKeyword('');
+        alert('コンボを保存しました。続けて登録できます');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       alert('コンボを保存しました');
       router.push('/combo/list');
     } catch (error) {
@@ -307,12 +319,22 @@ export default function ComboMakerEditor({ initial }: { initial?: ComboMakerInit
               />
             </div>
             <button
-              onClick={save}
+              onClick={() => save()}
               disabled={saving}
               style={{ ...primaryButtonStyle, width: '100%', padding: '14px', fontSize: '16px', opacity: saving ? 0.5 : 1, cursor: saving ? 'not-allowed' : 'pointer' }}
             >
               {saving ? '保存中...' : '保存'}
             </button>
+            {/* 連続登録（新規作成時のみ）：保存後もこの画面に残り、キャラクターを引き継ぐ */}
+            {!isEdit && (
+              <button
+                onClick={() => save(true)}
+                disabled={saving}
+                style={{ ...subButtonStyle, width: '100%', padding: '14px', fontSize: '16px', marginTop: '10px', opacity: saving ? 0.5 : 1, cursor: saving ? 'not-allowed' : 'pointer' }}
+              >
+                {saving ? '保存中...' : '保存して続けて登録'}
+              </button>
+            )}
           </div>
 
           {/* 右：技リスト */}
